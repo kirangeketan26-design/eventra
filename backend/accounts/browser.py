@@ -35,8 +35,11 @@ class BrowserTests(LiveServerTestCase):
             os.environ, TEST_API=self.live_server_url, RESET_PATH=f"/reset#{user.pk}/{token}"
         )
         with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
+            command = [shutil.which("npm"), "test"]
+            if grep := os.getenv("BROWSER_TEST_GREP"):
+                command.extend(["--", "--grep", grep])
             result = subprocess.run(
-                [shutil.which("npm"), "test"],
+                command,
                 cwd=settings.BASE_DIR.parent / "frontend",
                 env=env,
                 check=False,
