@@ -1,0 +1,14 @@
+.git
+.local
+.venv
+**/.env
+**/.env.*
+**/__pycache__
+**/node_modules
+**/dist
+**/playwright-report
+**/test-results
+docs
+*.pdf
+*.png
+!frontend/public/**/*.png

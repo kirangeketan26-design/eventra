@@ -1,0 +1,1777 @@
+openapi: 3.0.3
+info:
+  title: ÉVENTRA
+  version: '1.0'
+paths:
+  /api/v1/admin/bookings/:
+    get:
+      operationId: v1_admin_bookings_list
+      parameters:
+      - in: query
+        name: customer
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      - in: query
+        name: event
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 200
+      - in: query
+        name: status
+        schema:
+          enum:
+          - confirmed
+          - cancelled
+          type: string
+          minLength: 1
+        description: |-
+          * `confirmed` - confirmed
+          * `cancelled` - cancelled
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStaffTicketList'
+          description: ''
+  /api/v1/admin/bookings/{public_id}/:
+    get:
+      operationId: v1_admin_bookings_retrieve
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffTicket'
+          description: ''
+  /api/v1/admin/event-options/:
+    get:
+      operationId: v1_admin_event_options_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventChoiceList'
+          description: ''
+  /api/v1/admin/reports/:
+    get:
+      operationId: v1_admin_reports_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 200
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPerformanceList'
+          description: ''
+  /api/v1/admin/reports/export/:
+    get:
+      operationId: v1_admin_reports_export_retrieve
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 200
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+          description: ''
+  /api/v1/admin/stats/:
+    get:
+      operationId: v1_admin_stats_retrieve
+      parameters:
+      - in: query
+        name: period
+        schema:
+          type: string
+          enum:
+          - 30d
+          - 6m
+          - 7d
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Metrics'
+          description: ''
+  /api/v1/admin/users/:
+    get:
+      operationId: v1_admin_users_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          default: ''
+          maxLength: 200
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCustomerList'
+          description: ''
+  /api/v1/auth/bootstrap/:
+    get:
+      operationId: v1_auth_bootstrap_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionHint'
+          description: ''
+  /api/v1/auth/forgot/:
+    post:
+      operationId: v1_auth_forgot_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOutput'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/refresh/:
+    post:
+      operationId: v1_auth_refresh_create
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOutput'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionOutput'
+          description: ''
+  /api/v1/auth/reset/:
+    post:
+      operationId: v1_auth_reset_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/bookings/:
+    get:
+      operationId: v1_bookings_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: view
+        schema:
+          type: string
+          enum:
+          - all
+          - history
+          - upcoming
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTicketList'
+          description: ''
+    post:
+      operationId: v1_bookings_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReservationInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReservationInputRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+        '402':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FailedSimulation'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingConflict'
+          description: ''
+  /api/v1/bookings/{public_id}/:
+    get:
+      operationId: v1_bookings_retrieve
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /api/v1/bookings/{public_id}/cancel/:
+    post:
+      operationId: v1_bookings_cancel_create
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+          description: ''
+  /api/v1/bookings/summary/:
+    get:
+      operationId: v1_bookings_summary_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerSummary'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: v1_categories_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+    post:
+      operationId: v1_categories_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/categories/{id}/:
+    get:
+      operationId: v1_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    patch:
+      operationId: v1_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: v1_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/contact/:
+    post:
+      operationId: v1_contact_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactStatus'
+          description: ''
+  /api/v1/events/:
+    get:
+      operationId: v1_events_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: ids
+        schema:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{1,18}(,[0-9]{1,18}){0,99}$
+      - in: query
+        name: manage
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: sort
+        schema:
+          enum:
+          - date
+          - price
+          - -price
+          type: string
+          default: date
+          minLength: 1
+        description: |-
+          * `date` - date
+          * `price` - price
+          * `-price` - -price
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventList'
+          description: ''
+    post:
+      operationId: v1_events_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+  /api/v1/events/{id}/:
+    get:
+      operationId: v1_events_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+    patch:
+      operationId: v1_events_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+          description: ''
+    delete:
+      operationId: v1_events_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/events/programme/:
+    get:
+      operationId: v1_events_programme_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HomeProgramme'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: v1_health_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/staff/access/:
+    get:
+      operationId: v1_staff_access_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    BookingConflict:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+      required:
+      - id
+      - name
+    CategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - name
+    ContactInputRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        message:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - email
+      - message
+    ContactStatus:
+      type: object
+      properties:
+        local:
+          type: boolean
+      required:
+      - local
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        date_joined:
+          type: string
+          format: date-time
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        bookings:
+          type: integer
+        confirmed:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,28}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - bookings
+      - confirmed
+      - email
+      - id
+      - name
+    CustomerSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        upcoming:
+          type: integer
+        cancelled:
+          type: integer
+        next:
+          allOf:
+          - $ref: '#/components/schemas/Ticket'
+          nullable: true
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+      required:
+      - cancelled
+      - next
+      - recent
+      - total
+      - upcoming
+    EmailInputRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        category:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        category_name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          maxLength: 8000
+        guidelines:
+          type: string
+          maxLength: 3000
+        venue:
+          type: string
+          maxLength: 200
+        starts_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          maxLength: 64
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        available:
+          type: integer
+          readOnly: true
+        photo:
+          type: string
+          readOnly: true
+        image_alt:
+          type: string
+          maxLength: 180
+        active:
+          type: boolean
+        featured:
+          type: boolean
+      required:
+      - available
+      - capacity
+      - category
+      - category_name
+      - description
+      - id
+      - photo
+      - price
+      - title
+      - venue
+    EventChoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+      required:
+      - id
+      - title
+    EventRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        category:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        description:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        guidelines:
+          type: string
+          maxLength: 3000
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 200
+        local_start:
+          type: string
+          writeOnly: true
+          minLength: 1
+        starts_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        image:
+          type: string
+          format: binary
+          writeOnly: true
+        image_alt:
+          type: string
+          maxLength: 180
+        active:
+          type: boolean
+        featured:
+          type: boolean
+      required:
+      - capacity
+      - category
+      - description
+      - price
+      - title
+      - venue
+    FailedSimulation:
+      type: object
+      properties:
+        detail:
+          type: string
+        reference:
+          type: string
+          format: uuid
+      required:
+      - detail
+      - reference
+    HealthStatus:
+      type: object
+      properties:
+        ready:
+          type: boolean
+      required:
+      - ready
+    HomeProgramme:
+      type: object
+      properties:
+        highlights:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        picks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+        upcoming:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+      required:
+      - highlights
+      - picks
+      - upcoming
+    LoginInputRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+        remember:
+          type: boolean
+          default: false
+      required:
+      - email
+      - password
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 254
+      required:
+      - email
+      - id
+      - name
+    Metrics:
+      type: object
+      properties:
+        updated_at:
+          type: string
+          format: date-time
+        customers:
+          type: integer
+        bookings:
+          type: integer
+        events:
+          type: integer
+        upcoming:
+          type: integer
+        confirmed:
+          type: integer
+        cancelled:
+          type: integer
+        seats:
+          type: integer
+        occupied:
+          type: integer
+        capacity:
+          type: integer
+        available:
+          type: integer
+        occupancy:
+          type: number
+          format: double
+          nullable: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,28}(?:\.\d{0,2})?$
+        trend:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        categories:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        popular:
+          type: array
+          items:
+            $ref: '#/components/schemas/Performance'
+        next_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Performance'
+        recent:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffTicket'
+      required:
+      - available
+      - bookings
+      - cancelled
+      - capacity
+      - categories
+      - confirmed
+      - customers
+      - events
+      - next_events
+      - occupancy
+      - occupied
+      - popular
+      - recent
+      - seats
+      - trend
+      - upcoming
+      - updated_at
+      - value
+    PaginatedCustomerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Customer'
+    PaginatedEventChoiceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventChoice'
+    PaginatedEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
+    PaginatedPerformanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Performance'
+    PaginatedStaffTicketList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffTicket'
+    PaginatedTicketList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+    PatchedCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+    PatchedEventRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        category:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        description:
+          type: string
+          minLength: 1
+          maxLength: 8000
+        guidelines:
+          type: string
+          maxLength: 3000
+        venue:
+          type: string
+          minLength: 1
+          maxLength: 200
+        local_start:
+          type: string
+          writeOnly: true
+          minLength: 1
+        starts_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 64
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        image:
+          type: string
+          format: binary
+          writeOnly: true
+        image_alt:
+          type: string
+          maxLength: 180
+        active:
+          type: boolean
+        featured:
+          type: boolean
+    PatchedProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    Performance:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        category_name:
+          type: string
+        venue:
+          type: string
+          maxLength: 200
+        starts_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          maxLength: 64
+        active:
+          type: boolean
+        photo:
+          type: string
+          readOnly: true
+        capacity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        reserved:
+          type: integer
+        available:
+          type: integer
+          readOnly: true
+        occupancy:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        confirmed:
+          type: integer
+        cancelled:
+          type: integer
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,28}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - available
+      - cancelled
+      - capacity
+      - category_name
+      - confirmed
+      - id
+      - occupancy
+      - photo
+      - reserved
+      - starts_at
+      - title
+      - venue
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        role:
+          type: string
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - email
+      - id
+      - name
+      - role
+    RegisterInputRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+        remember:
+          type: boolean
+          default: false
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - email
+      - name
+      - password
+    ReservationInputRequest:
+      type: object
+      properties:
+        event_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        expected_start:
+          type: string
+          format: date-time
+        request_key:
+          type: string
+          format: uuid
+        simulation:
+          allOf:
+          - $ref: '#/components/schemas/SimulationEnum'
+          default: none
+      required:
+      - event_id
+      - quantity
+      - request_key
+      - unit_price
+    ResetInputRequest:
+      type: object
+      properties:
+        uid:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        token:
+          type: string
+          minLength: 1
+          maxLength: 128
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+          maxLength: 256
+      required:
+      - password
+      - token
+      - uid
+    SessionHint:
+      type: object
+      properties:
+        has_cookie:
+          type: boolean
+      required:
+      - has_cookie
+    SessionOutput:
+      type: object
+      properties:
+        access:
+          type: string
+        user:
+          $ref: '#/components/schemas/Profile'
+      required:
+      - access
+      - user
+    SimulationEnum:
+      enum:
+      - none
+      - success
+      - failure
+      type: string
+      description: |-
+        * `none` - none
+        * `success` - success
+        * `failure` - failure
+    StaffTicket:
+      type: object
+      properties:
+        public_id:
+          type: string
+          format: uuid
+          readOnly: true
+        event:
+          $ref: '#/components/schemas/TicketEvent'
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+        simulation_reference:
+          type: string
+          format: uuid
+          readOnly: true
+        customer:
+          $ref: '#/components/schemas/Member'
+        cancelled_by:
+          type: string
+      required:
+      - can_cancel
+      - created_at
+      - customer
+      - event
+      - public_id
+      - quantity
+      - simulation_reference
+      - status
+      - total
+      - unit_price
+    StatusEnum:
+      enum:
+      - confirmed
+      - cancelled
+      type: string
+      description: |-
+        * `confirmed` - Confirmed
+        * `cancelled` - Cancelled
+    Ticket:
+      type: object
+      properties:
+        public_id:
+          type: string
+          format: uuid
+          readOnly: true
+        event:
+          $ref: '#/components/schemas/TicketEvent'
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,18}(?:\.\d{0,2})?$
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        cancelled_at:
+          type: string
+          format: date-time
+          nullable: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+        simulation_reference:
+          type: string
+          format: uuid
+          readOnly: true
+      required:
+      - can_cancel
+      - created_at
+      - event
+      - public_id
+      - quantity
+      - simulation_reference
+      - status
+      - total
+      - unit_price
+    TicketEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        venue:
+          type: string
+          maxLength: 200
+        starts_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          maxLength: 64
+        photo:
+          type: string
+          readOnly: true
+        image_alt:
+          type: string
+          maxLength: 180
+        guidelines:
+          type: string
+      required:
+      - id
+      - photo
+      - starts_at
+      - title
+      - venue
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,71 @@
+.samples {
+  display: block;
+  max-width: 1050px;
+  padding: 8vh 5vw;
+  margin: auto;
+}
+.samples > p {
+  margin-top: 12px;
+}
+.samples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 42px;
+  margin-top: 42px;
+  align-items: start;
+}
+.samples article {
+  color: #101e1b;
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px #25151012;
+}
+.samples article h2 {
+  font-size: 37px;
+  margin: 14px 0;
+}
+.samples article p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 6px 0;
+}
+.samples article p.category {
+  font-size: 11px;
+  color: var(--wine);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+}
+.performance img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  object-position: 50% 43%;
+  transition: transform 0.6s;
+}
+.performance:hover img {
+  transform: scale(1.025);
+}
+.performance svg {
+  width: 16px;
+}
+.performance strong {
+  display: block;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.performance > div,
+.ticket-body,
+.stub {
+  padding: 24px;
+}
+.admission .stub {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px dashed #b6986a;
+  background: #f6efdf;
+  font-size: 14px;
+}
