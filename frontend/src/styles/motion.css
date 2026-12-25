@@ -1,0 +1,141 @@
+/* The shimmer sits above the pressed control and never intercepts a second tap. */
+.press-glint {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.17, 0.8, 0.26, 1);
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(eventra-page) {
+    animation: none;
+  }
+  ::view-transition-old(eventra-page),
+  ::view-transition-new(eventra-page) {
+    object-fit: none;
+    object-position: center top;
+    transform-origin: center 25vh;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(eventra-page) {
+    animation: page-out 0.22s ease-in both;
+  }
+  ::view-transition-new(eventra-page) {
+    animation: page-in 0.48s var(--settle) both;
+  }
+  @keyframes page-out {
+    to {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.994);
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(17px) scale(1.009);
+    }
+  }
+
+  /* These entrances also work when data arrives after a route change. */
+  .booking-title,
+  .welcome,
+  .account-page > h1,
+  .information > article,
+  .detail-columns > article,
+  .statistics,
+  .spotlight,
+  .order-list > a,
+  .pass-notes,
+  .pass-actions,
+  .desk tbody tr {
+    animation: rise-in 0.45s var(--settle) backwards;
+  }
+  .detail-columns > .summary,
+  .checkout-grid > .summary,
+  .statistics,
+  .spotlight,
+  .order-list > a:nth-child(2),
+  .desk tbody tr:nth-child(2) {
+    animation: rise-in 0.54s 0.06s var(--settle) backwards;
+  }
+  .order-list > a:nth-child(n + 3),
+  .desk tbody tr:nth-child(n + 3) {
+    animation-delay: 0.1s;
+  }
+  .details .banner img {
+    animation: banner-settle 0.94s var(--settle) backwards;
+  }
+  @keyframes banner-settle {
+    from {
+      opacity: 0.45;
+      transform: scale(1.045);
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  .venue-shell,
+  .venue-window canvas,
+  .flat-scroll {
+    animation: soften-in 0.4s ease-out backwards;
+  }
+  @keyframes soften-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .notice,
+  details[open] > :not(summary),
+  .summary [role="alert"],
+  .held-seats > button,
+  .cost b {
+    animation: rise-in 0.32s var(--settle) backwards;
+  }
+  .saved-link i,
+  .seat-reading,
+  .my-seats {
+    animation: focus-in 0.34s var(--settle) backwards;
+  }
+  @keyframes focus-in {
+    from {
+      opacity: 0.3;
+      scale: 0.97;
+    }
+  }
+  dialog[open] {
+    animation: dialog-in 0.34s var(--settle) backwards;
+  }
+  dialog[open]::backdrop {
+    animation: soften-in 0.25s ease-out backwards;
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+      translate: 0 13px;
+    }
+  }
+  @supports not (view-transition-name: eventra-page) {
+    #main {
+      animation: soften-in 0.28s ease-out backwards;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-new(*),
+  ::view-transition-old(*) {
+    animation: none !important;
+  }
+  .press-glint {
+    display: none;
+  }
+}

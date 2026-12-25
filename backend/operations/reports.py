@@ -3,7 +3,7 @@
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from bookings.models import Booking
+from bookings.models import Booking, SeatClaim
 from django.db.models import Count, DecimalField, Q, Sum
 from django.db.models.functions import TruncDate, TruncMonth
 from django.utils import timezone
@@ -46,11 +46,15 @@ def totals(now):
     occupied = Booking.objects.filter(
         CONFIRMED, event__active=True, event__starts_at__gt=now
     ).aggregate(n=Sum("quantity", default=0))["n"]
+    held = SeatClaim.objects.filter(
+        expires_at__gt=now, event__active=True, event__starts_at__gt=now
+    ).count()
     return {
         **orders,
         **events,
         "occupied": occupied,
-        "available": events["capacity"] - occupied,
+        "held": held,
+        "available": max(0, events["capacity"] - occupied - held),
         "occupancy": round(100 * occupied / events["capacity"], 1) if events["capacity"] else None,
     }
 

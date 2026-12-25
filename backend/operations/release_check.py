@@ -72,17 +72,29 @@ class ReleaseCheck(TransactionTestCase):
         )
         self.assertEqual(result.status_code, 200)
 
-        # Roll back the new optional audit field and reapply it. The booking must survive.
+        # Roll back to quantity-only bookings and verify both statuses survive upgrading.
+        legacy = Booking.objects.create(
+            user=member,
+            event=event,
+            quantity=2,
+            unit_price=100,
+            request_key=uuid4(),
+            status="confirmed",
+        )
         previous = ("bookings", "0002_simulation_booking_bookings_bo_user_id_6151bb_idx_and_more")
-        current = ("bookings", "0003_booking_cancelled_by")
+        current = MigrationExecutor(connection).loader.graph.leaf_nodes()
         try:
             executor = MigrationExecutor(connection)
             executor.migrate([previous])
             old = executor.loader.project_state([previous]).apps.get_model("bookings", "Booking")
             self.assertEqual(old.objects.get(pk=booking.pk).status, "cancelled")
         finally:
-            MigrationExecutor(connection).migrate([current])
+            MigrationExecutor(connection).migrate(current)
         booking.refresh_from_db()
         self.assertEqual(booking.quantity, 2)
         self.assertEqual(booking.status, "cancelled")
         self.assertIsNone(booking.cancelled_by_id)
+        legacy.refresh_from_db()
+        self.assertEqual(legacy.seats, [1, 2])
+        self.assertEqual(event.claims.filter(booking=legacy).count(), 2)
+        self.assertFalse(event.claims.filter(booking=booking).exists())

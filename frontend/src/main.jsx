@@ -1,7 +1,8 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useLayoutEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
+  Link,
   Routes,
   Route,
   Navigate,
@@ -23,6 +24,11 @@ import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./styles/main.css";
 import "./styles/site.css";
+import "./styles/motion.css";
+import {
+  InteractionMotion,
+  PageTransition,
+} from "./components/InteractionMotion";
 import SiteFrame from "./components/SiteFrame";
 import { SavedProvider, Empty } from "./components/Catalogue";
 
@@ -92,6 +98,7 @@ function Website() {
             <Route path="/events" element={<Explore />} />
             <Route path="/saved" element={<Explore saved />} />
             <Route path="/events/:id" element={<Details />} />
+            <Route path="/events/:id/seats" element={<Checkout />} />
             <Route
               path="/events/:id/book"
               element={
@@ -165,7 +172,7 @@ function App() {
   const from = location.state?.from;
   const returnPath =
     typeof from === "string" && /^\/(?![\/\\])/.test(from) ? from : "/profile";
-  useEffect(() => {
+  useLayoutEffect(() => {
     const titles = {
       "/": "Live experiences",
       "/events": "Explore events",
@@ -204,109 +211,118 @@ function App() {
   return (
     <>
       {/^\/(admin|manage)(\/|$)/.test(path) ? (
-        <div className="site">
-          <Protected staff>
-            <Operations />
-          </Protected>
-        </div>
+        <PageTransition scene="staff">
+          <div className="site">
+            <Protected staff>
+              <Operations />
+            </Protected>
+          </div>
+        </PageTransition>
       ) : !["/profile", "/login", "/register", "/forgot", "/reset"].includes(
           path,
         ) ? (
         <Website />
       ) : (
-        <div className="layout">
-          <Showcase />
-          <main>
-            <nav>
-              <a href="/" className="back-home">
-                ← Home
-              </a>
-              <button onClick={() => open("Need help?")}>
-                <CircleHelp />
-                Need help?
-              </button>
-            </nav>
-            <div className="content">
-              {status === "loading" ? (
-                <div
-                  role="status"
-                  aria-label="Loading account"
-                  className="skeleton"
-                />
-              ) : status === "offline" ? (
-                <>
-                  <Heading
-                    title="Connection lost"
-                    subtitle="We couldn’t reach the account service."
+        <PageTransition scene="account">
+          <div className="layout">
+            <Showcase />
+            <main>
+              <nav>
+                <Link to="/" className="back-home">
+                  ← Home
+                </Link>
+                <button onClick={() => open("Need help?")}>
+                  <CircleHelp />
+                  Need help?
+                </button>
+              </nav>
+              <div className="content">
+                {status === "loading" ? (
+                  <div
+                    role="status"
+                    aria-label="Loading account"
+                    className="skeleton"
                   />
-                  <button className="primary" onClick={start}>
-                    Try again
-                  </button>
-                </>
-              ) : (
-                <AnimatePresence mode="wait" initial={true}>
-                  <motion.div
-                    key={path}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{
-                      duration: reduced ? 0 : 0.32,
-                      ease: [0.2, 0.8, 0.2, 1],
-                    }}
-                  >
-                    <Routes location={location}>
-                      {["login", "register", "forgot", "reset"].map((mode) => (
+                ) : status === "offline" ? (
+                  <>
+                    <Heading
+                      title="Connection lost"
+                      subtitle="We couldn’t reach the account service."
+                    />
+                    <button className="primary" onClick={start}>
+                      Try again
+                    </button>
+                  </>
+                ) : (
+                  <AnimatePresence mode="wait" initial={true}>
+                    <motion.div
+                      key={path}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{
+                        duration: reduced ? 0 : 0.32,
+                        ease: [0.2, 0.8, 0.2, 1],
+                      }}
+                    >
+                      <Routes location={location}>
+                        {["login", "register", "forgot", "reset"].map(
+                          (mode) => (
+                            <Route
+                              key={mode}
+                              path={"/" + mode}
+                              element={
+                                user && mode !== "reset" ? (
+                                  <Navigate to={returnPath} replace />
+                                ) : (
+                                  <AccountForm mode={mode} />
+                                )
+                              }
+                            />
+                          ),
+                        )}
                         <Route
-                          key={mode}
-                          path={"/" + mode}
+                          path="/profile"
                           element={
-                            user && mode !== "reset" ? (
-                              <Navigate to={returnPath} replace />
+                            user ? (
+                              <Profile />
                             ) : (
-                              <AccountForm mode={mode} />
+                              <Navigate
+                                to="/login"
+                                state={{ from: path }}
+                                replace
+                              />
                             )
                           }
                         />
-                      ))}
-                      <Route
-                        path="/profile"
-                        element={
-                          user ? (
-                            <Profile />
-                          ) : (
+                        <Route
+                          path="*"
+                          element={
                             <Navigate
-                              to="/login"
-                              state={{ from: path }}
                               replace
+                              to={user ? "/profile" : "/login"}
                             />
-                          )
-                        }
-                      />
-                      <Route
-                        path="*"
-                        element={
-                          <Navigate replace to={user ? "/profile" : "/login"} />
-                        }
-                      />
-                    </Routes>
-                  </motion.div>
-                </AnimatePresence>
-              )}
-            </div>
-            <footer>
-              <span>© {new Date().getFullYear()} ÉVENTRA</span>
-              <div className="flex gap-6">
-                {["Privacy", "Terms"].map((t) => (
-                  <button key={t} onClick={() => open(t)}>
-                    {t}
-                  </button>
-                ))}
+                          }
+                        />
+                      </Routes>
+                    </motion.div>
+                  </AnimatePresence>
+                )}
               </div>
-            </footer>
-          </main>
-          {topic && <InfoDialog topic={topic} close={() => open(null)} />}
-        </div>
+              <footer>
+                <span>© {new Date().getFullYear()} ÉVENTRA</span>
+                <div className="flex gap-6">
+                  {["Privacy", "Terms"].map((t) => (
+                    <button key={t} onClick={() => open(t)}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </footer>
+            </main>
+            {topic && <InfoDialog topic={topic} close={() => open(null)} />}
+          </div>
+        </PageTransition>
       )}
       {notice && (
         <div role="status" className="notice">
@@ -324,6 +340,7 @@ createRoot(document.getElementById("root")).render(
   <BrowserRouter>
     <MotionConfig reducedMotion="user">
       <AccountProvider>
+        <InteractionMotion />
         <Suspense fallback={<div className="skeleton" />}>
           <App />
         </Suspense>

@@ -1,0 +1,421 @@
+/* Two faces share the same hinge. The front contains the live, printable QR code. */
+.ticket-hinge {
+  position: relative;
+  min-width: 0;
+  display: grid;
+}
+.stub-cover,
+.ticket-foil,
+.replay-reveal {
+  display: none;
+}
+.pass-stub {
+  min-width: 0;
+}
+.pass-stub code {
+  max-width: 100%;
+}
+.ticket-data > div {
+  min-width: 0;
+}
+@media screen {
+  .pass-page .success-seal {
+    position: relative;
+    background: radial-gradient(circle at 34% 24%, #306253, #133a32 75%);
+    box-shadow:
+      inset 0 0 0 2px #fff8ea,
+      0 0 0 1px #c7a471,
+      0 6px 16px #2b483720;
+    color: #fff0cf;
+  }
+  /* Keep the animation names stable across resizes so a finished ticket stays open. */
+  .ticket-stage {
+    margin: 32px auto 18px;
+    --fold: rotateY(-178deg);
+    --settle-fold: rotateY(3deg);
+    --flat-fold: rotateY(0deg);
+    --lift-from: perspective(1550px) translate3d(10%, 42px, -145px)
+      rotateX(20deg) rotateY(-8deg) rotateZ(-3deg);
+    --lift-to: perspective(1550px) translate3d(9%, 6px, -35px) rotateX(9deg)
+      rotateY(-6deg) rotateZ(-1.4deg);
+    --fold-shadow: inset -85px 0 65px -36px #16031187;
+  }
+  .ticket-stage .admission-pass {
+    margin: 0;
+    isolation: auto;
+    position: relative;
+    perspective: 1650px;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+  }
+  .admission-pass .pass-body,
+  .stub-cover {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px 0 0 20px;
+    color: #fdf2de;
+    background:
+      radial-gradient(ellipse at 5% -30%, #a954586e, transparent 62%),
+      linear-gradient(119deg, #64172d, #451425 60%, #260f1b);
+    box-shadow: 0 15px 36px #38112120;
+  }
+  .admission-pass .pass-body:before,
+  .stub-cover:before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid #ecc28458;
+    border-radius: 13px;
+    pointer-events: none;
+  }
+  .pass-body > :not(.ticket-foil) {
+    position: relative;
+  }
+  .admission-pass .ticket-foil {
+    display: block;
+    pointer-events: none;
+    position: absolute;
+    width: 370px;
+    height: auto;
+    color: #ffe7b7;
+    opacity: 0.115;
+    stroke-width: 0.65;
+    right: -133px;
+    bottom: -136px;
+  }
+  .pass-body .pass-brand {
+    color: #f2d6a3;
+    letter-spacing: 0.17em;
+  }
+  .pass-body .pass-brand img {
+    filter: none;
+  }
+  .pass-body .ticket-status {
+    background: #fff1ce12;
+    color: #f8e3bc;
+    border: 1px solid #e4b9786e;
+  }
+  .pass-body .ticket-status.cancelled {
+    color: #ffd4d3;
+    border-color: #efa5a266;
+  }
+  .site .pass-body h2 {
+    font-size: clamp(34px, 3.5vw, 50px);
+    color: #fffbef;
+    line-height: 1;
+  }
+  .pass-body .event-meta {
+    color: #f8ebe3;
+    font-size: 14px;
+  }
+  .pass-body .event-meta span {
+    align-items: flex-start;
+  }
+  .pass-body .event-meta svg {
+    color: #e3be87;
+    height: 18px;
+  }
+  .pass-body .ticket-data {
+    border-color: #e4bc7e4d;
+    align-items: flex-start;
+    gap: 18px 30px;
+  }
+  .pass-body .ticket-data div,
+  .pass-body > p {
+    color: #e8cfae;
+    font-size: 12px;
+  }
+  .pass-body .ticket-data strong {
+    font-size: 17px;
+    color: #fff9ef;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .ticket-hinge {
+    transform-origin: left center;
+    transform-style: preserve-3d;
+  }
+  .stub-cover,
+  .ticket-hinge .pass-stub {
+    backface-visibility: hidden;
+  }
+  .stub-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg) translateZ(0.6px);
+    background: linear-gradient(145deg, #782e3e, #3b1021 84%);
+    font: 600 23px var(--display);
+    letter-spacing: 0.2em;
+    color: #f7d596;
+    box-shadow: 0 15px 32px #1b071c47;
+  }
+  .stub-cover .ticket-foil {
+    width: 285px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.24;
+  }
+  .stub-cover img {
+    width: 50px;
+  }
+  .ticket-hinge .pass-stub {
+    position: relative;
+    border: none;
+    border-radius: 0 20px 20px 0;
+    background:
+      repeating-linear-gradient(90deg, #b7925506 0 1px, transparent 1px 4px),
+      linear-gradient(120deg, #ece0ca, #fff9ed 50%, #eedfc8);
+    box-shadow:
+      inset 0 0 0 1px #94683533,
+      0 15px 36px #38112119;
+    transform: translateZ(0.2px);
+  }
+  .pass-stub:before {
+    position: absolute;
+    content: "";
+    width: 9px;
+    top: 6px;
+    bottom: 6px;
+    left: -4px;
+    background: radial-gradient(circle, #fbf9f4 1.9px, transparent 2.45px)
+      center/9px 11px;
+  }
+  .pass-stub svg {
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 1px #a280473a,
+      0 6px 20px #7a60200e;
+  }
+  .pass-stub p {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 6px;
+    color: #79582e;
+  }
+  .pass-stub code {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #4a362b;
+  }
+  .replay-reveal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 auto 8px;
+    padding: 10px 14px;
+    color: var(--wine);
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .site .replay-reveal svg {
+    width: 16px;
+    height: 16px;
+  }
+  .pass-page .pass-notes {
+    text-align: center;
+  }
+  .pass-page .pass-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .pass-page .pass-actions + .policy {
+    margin-top: 30px;
+  }
+}
+@media screen and (max-width: 740px) {
+  .ticket-stage {
+    margin-top: 25px;
+    --fold: rotateX(178deg);
+    --settle-fold: rotateX(-3deg);
+    --flat-fold: rotateX(0deg);
+    --lift-from: perspective(1550px) translate3d(0, 32px, -100px)
+      rotateX(-13deg) rotateZ(-2deg);
+    --lift-to: perspective(1550px) translate3d(0, 14px, -30px) rotateX(-6deg);
+    --fold-shadow: inset 0 -65px 55px -36px #16031187;
+  }
+  .ticket-stage .admission-pass {
+    perspective: 1300px;
+  }
+  .admission-pass .pass-body {
+    padding: 29px 25px;
+    border-radius: 18px 18px 0 0;
+  }
+  .ticket-hinge {
+    transform-origin: top center;
+  }
+  .stub-cover {
+    border-radius: 18px 18px 0 0;
+    transform: rotateX(180deg) translateZ(0.6px);
+  }
+  .pass-body .pass-brand {
+    font-size: 18px;
+    letter-spacing: 0.11em;
+    margin-bottom: 19px;
+  }
+  .pass-body .pass-brand img {
+    width: 24px;
+  }
+  .pass-body .ticket-status {
+    font-size: 9px;
+    letter-spacing: 0.07em;
+    padding: 4px 7px;
+  }
+  .ticket-hinge .pass-stub {
+    border-radius: 0 0 18px 18px;
+    padding: 22px 18px;
+    display: grid;
+    grid-template-columns: minmax(88px, 130px) minmax(86px, 1fr);
+    text-align: left;
+    gap: 5px 16px;
+  }
+  .pass-stub:before {
+    top: -4px;
+    left: 6px;
+    right: 6px;
+    bottom: auto;
+    width: auto;
+    height: 9px;
+    background-size: 11px 9px;
+  }
+  .ticket-hinge .pass-stub svg {
+    grid-row: span 2;
+    width: 100%;
+    height: auto;
+    padding: 9px;
+  }
+  .pass-stub p {
+    align-self: end;
+    margin: 0;
+  }
+  .pass-stub code {
+    align-self: start;
+    font-size: 11px;
+  }
+  .pass-body .ticket-data {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px 24px;
+  }
+  .pass-body .ticket-data strong {
+    font-size: 15px;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .success-seal {
+    animation: seal-in 0.72s cubic-bezier(0.18, 1.43, 0.32, 1) both;
+  }
+  .success-seal svg path {
+    stroke-dasharray: 30;
+    animation: draw-check 0.48s 0.22s ease-out backwards;
+  }
+  .revealing {
+    animation: ticket-lift 1.38s 0.08s cubic-bezier(0.16, 0.76, 0.28, 1)
+      backwards;
+  }
+  .revealing .ticket-hinge {
+    animation: open-stub 1.08s 0.34s cubic-bezier(0.5, 0.02, 0.18, 1) backwards;
+  }
+  .revealing .pass-body:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 30%,
+      #ffd5981c 44%,
+      #fff1cb38 49%,
+      #ffe5b90c 57%,
+      transparent 70%
+    );
+    transform: translateX(115%);
+    animation: foil-glint 1.15s 0.45s ease-in-out backwards;
+  }
+  .revealing .pass-body:before {
+    animation: hinge-shadow 1.25s 0.25s ease-out backwards;
+  }
+  .replay-reveal:hover svg {
+    transform: rotate(-35deg);
+    transition: transform 0.25s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay-reveal {
+    display: none;
+  }
+}
+@keyframes ticket-lift {
+  0% {
+    opacity: 0;
+    transform: var(--lift-from);
+  }
+  25% {
+    opacity: 1;
+    transform: var(--lift-to);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes open-stub {
+  0% {
+    transform: var(--fold);
+  }
+  78% {
+    transform: var(--settle-fold);
+  }
+  100% {
+    transform: var(--flat-fold);
+  }
+}
+@keyframes hinge-shadow {
+  from {
+    box-shadow: var(--fold-shadow);
+  }
+  to {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+@keyframes foil-glint {
+  from {
+    transform: translateX(-115%);
+  }
+  to {
+    transform: translateX(115%);
+  }
+}
+@keyframes seal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.62) rotate(-10deg);
+  }
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 30;
+  }
+}
+@media print {
+  .ticket-stage,
+  .ticket-hinge {
+    display: contents;
+  }
+  .pass-page .policy,
+  .ticket-foil,
+  .stub-cover,
+  .replay-reveal {
+    display: none !important;
+  }
+  .pass-stub svg {
+    height: auto;
+    max-width: 100%;
+  }
+}

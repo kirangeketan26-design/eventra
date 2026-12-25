@@ -467,6 +467,9 @@ export default function Overview() {
             <div>
               <span>Available seats</span>
               <strong>{formatCount(stats.available)}</strong>
+              {stats.held > 0 && (
+                <small>{formatCount(stats.held)} on hold</small>
+              )}
             </div>
             <Link className="text-link" to="/admin/reports">
               Explore event reports <ArrowUpRight />

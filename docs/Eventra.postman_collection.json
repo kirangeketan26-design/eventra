@@ -461,6 +461,64 @@
       ]
     },
     {
+      "name": "Inspect seat availability",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/seating/{{event_id}}/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const layout = pm.response.json();",
+              "pm.test(\"Private holds stay private\", () => pm.expect(layout.hold_id).to.eql(null));",
+              "let number=layout.first; while(layout.booked.includes(number)||layout.held.includes(number))number++;",
+              "pm.test(\"An open seat is in this section\", () => pm.expect(number).to.be.at.most(layout.last));",
+              "pm.collectionVariables.set(\"seat\",number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold the chosen seat",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/seating/{{event_id}}/",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"seats\":[{{seat}}]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Hold matches selection\", () => pm.expect(pm.response.json().seats).to.eql([Number(pm.collectionVariables.get(\"seat\"))]));",
+              "pm.collectionVariables.set(\"hold_id\",pm.response.json().hold_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "Reserve a seat",
       "request": {
         "method": "POST",
@@ -477,7 +535,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"event_id\":\"{{event_id}}\",\"unit_price\":\"{{unit_price}}\",\"quantity\":1,\"request_key\":\"{{order_key}}\"}"
+          "raw": "{\"event_id\":\"{{event_id}}\",\"unit_price\":\"{{unit_price}}\",\"quantity\":1,\"request_key\":\"{{order_key}}\",\"seats\":[{{seat}}],\"hold_id\":\"{{hold_id}}\"}"
         }
       },
       "event": [
@@ -487,6 +545,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Ticket lists the selected seat\", () => pm.expect(pm.response.json().seats).to.eql([Number(pm.collectionVariables.get(\"seat\"))]));",
               "pm.collectionVariables.set(\"reference\", pm.response.json().public_id);"
             ]
           }
@@ -510,7 +569,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\"event_id\":\"{{event_id}}\",\"unit_price\":\"{{unit_price}}\",\"quantity\":1,\"request_key\":\"{{order_key}}\"}"
+          "raw": "{\"event_id\":\"{{event_id}}\",\"unit_price\":\"{{unit_price}}\",\"quantity\":1,\"request_key\":\"{{order_key}}\",\"seats\":[{{seat}}],\"hold_id\":\"{{hold_id}}\"}"
         }
       },
       "event": [
@@ -804,7 +863,7 @@
             "exec": [
               "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
               "const reportSnapshot = pm.response.json();",
-              "pm.test(\"Consistent snapshot\", () => { pm.expect(reportSnapshot.trend.length).to.eql(7); pm.expect(reportSnapshot.bookings).to.eql(reportSnapshot.confirmed + reportSnapshot.cancelled); pm.expect(reportSnapshot.occupied + reportSnapshot.available).to.eql(reportSnapshot.capacity); });"
+              "pm.test(\"Consistent snapshot\", () => { pm.expect(reportSnapshot.trend.length).to.eql(7); pm.expect(reportSnapshot.bookings).to.eql(reportSnapshot.confirmed + reportSnapshot.cancelled); pm.expect(reportSnapshot.occupied + reportSnapshot.held + reportSnapshot.available).to.eql(reportSnapshot.capacity); });"
             ]
           }
         }
@@ -891,7 +950,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.test(\"Reported capacity reconciles\", () => pm.expect(pm.response.json().results.every(x => x.capacity === x.reserved + x.available)).to.eql(true));"
+              "pm.test(\"Reported capacity reconciles\", () => pm.expect(pm.response.json().results.every(x => x.capacity === x.reserved + x.held + x.available)).to.eql(true));"
             ]
           }
         }

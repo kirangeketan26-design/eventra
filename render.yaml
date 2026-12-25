@@ -1,0 +1,29 @@
+# Free demo stack. Render supplies the hostname and generates both secrets.
+services:
+  - type: web
+    name: eventra
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m config.render_start
+    healthCheckPath: /api/v1/health/
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eventra-db
+          property: connectionString
+      - key: SHARED_CACHE
+        value: "true"
+      - key: SEED_DEMO
+        value: "true"
+databases:
+  - name: eventra-db
+    region: singapore
+    plan: free
+    ipAllowList: []
+    databaseName: eventra
+    user: eventra

@@ -9,6 +9,7 @@ import {
   Search,
   CalendarDays,
   LayoutGrid,
+  Box,
   X,
   Music2,
   Drama,
@@ -85,7 +86,11 @@ function Hero({ events }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0 : 0.56, ease: [0.16, 1, 0.3, 1] }}
         >
-          <p className="eyebrow">Featured event</p>
+          <p className="eyebrow">
+            {event.venue_template === "stadium"
+              ? "Featured event · Demo"
+              : "Featured event"}
+          </p>
           <h1 className={event.title.length > 25 ? "long-title" : ""}>
             {split > 0 ? (
               <>
@@ -97,13 +102,25 @@ function Hero({ events }) {
             )}
           </h1>
           <EventMeta event={event} />
-          <Link
-            to={"/events/" + event.id}
-            className="pill light"
-            state={{ back: "/" }}
-          >
-            View event <ArrowUpRight />
-          </Link>
+          <div className="hero-actions">
+            <Link
+              to={"/events/" + event.id}
+              className="pill light"
+              state={{ back: "/" }}
+            >
+              View event <ArrowUpRight />
+            </Link>
+            {event.venue_template === "stadium" && (
+              <Link
+                className="stadium-preview"
+                to={"/events/" + event.id + "/seats"}
+                aria-label="Explore stadium in 3D"
+              >
+                <Box aria-hidden="true" />
+                <span>Explore stadium in </span>3D
+              </Link>
+            )}
+          </div>
         </motion.div>
         {events.length > 1 && (
           <div className="hero-controls">

@@ -7,10 +7,20 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from events.models import Category, Event
+from events.models import PROGRAMME_ROOMS, Category, Event
 
 # Each row describes one performance. Its stable key keeps repeated imports safe.
 PROGRAMME = [
+    (
+        "wankhede",
+        "Ajay–Atul Live",
+        "Music & Concerts",
+        "Wankhede Stadium, Mumbai",
+        2499,
+        24000,
+        "Wankhede Stadium lit for a concert in the round",
+        "An evening of Marathi and Hindi film music under the floodlights. A circular stage brings Ajay–Atul’s scores to the centre of the stadium. Explore both tiers, pick a block and check the view from your seat. This is a demonstration event with illustrative dates, prices and seating. No real concert tickets are issued.",
+    ),
     (
         "violin",
         "Midnight Symphony",
@@ -147,10 +157,13 @@ class Command(BaseCommand):
                 continue
             category, _ = Category.objects.get_or_create(name__iexact=name, defaults={"name": name})
             start = datetime.combine(
-                first + timedelta(days=i * 3), datetime.min.time(), tzinfo=zone
+                first + timedelta(days=-10 if i == 0 else (i - 1) * 3),
+                datetime.min.time(),
+                tzinfo=zone,
             )
             Event.objects.create(
                 demo_key=key,
+                venue_template=PROGRAMME_ROOMS[key],
                 title=title,
                 venue=venue,
                 category=category,
@@ -161,7 +174,7 @@ class Command(BaseCommand):
                 image_alt=alt,
                 active=True,
                 featured=i < 3,
-                starts_at=start.replace(hour=19 + i % 2, minute=30),
+                starts_at=start.replace(hour=19 + (i + 1) % 2, minute=30),
                 guidelines="Doors open 30 minutes before the start.\nBring a photo ID.\nPlease keep phones silent during the programme.",
             )
             created += 1

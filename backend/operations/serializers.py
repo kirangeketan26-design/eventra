@@ -48,6 +48,7 @@ class Performance(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name")
     photo = serializers.SerializerMethodField()
     reserved = serializers.IntegerField()
+    held = serializers.IntegerField()
     available = serializers.SerializerMethodField()
     occupancy = serializers.SerializerMethodField()
     confirmed = serializers.IntegerField()
@@ -58,7 +59,7 @@ class Performance(serializers.ModelSerializer):
         return event.image.url if event.image else event.image_url
 
     def get_available(self, event) -> int:
-        return event.capacity - event.reserved
+        return max(0, event.capacity - event.reserved - event.held)
 
     def get_occupancy(self, event) -> float | None:
         return round(100 * event.reserved / event.capacity, 1) if event.capacity else None
@@ -76,6 +77,7 @@ class Performance(serializers.ModelSerializer):
             "photo",
             "capacity",
             "reserved",
+            "held",
             "available",
             "occupancy",
             "confirmed",
@@ -94,6 +96,7 @@ class Metrics(serializers.Serializer):
     cancelled = serializers.IntegerField()
     seats = serializers.IntegerField()
     occupied = serializers.IntegerField()
+    held = serializers.IntegerField()
     capacity = serializers.IntegerField()
     available = serializers.IntegerField()
     occupancy = serializers.FloatField(allow_null=True)

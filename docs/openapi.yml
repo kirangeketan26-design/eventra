@@ -422,6 +422,48 @@ paths:
               schema:
                 $ref: '#/components/schemas/Ticket'
           description: ''
+  /api/v1/bookings/{public_id}/attendance/:
+    post:
+      operationId: v1_bookings_attendance_create
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceResult'
+          description: ''
+  /api/v1/bookings/{public_id}/calendar/:
+    get:
+      operationId: v1_bookings_calendar_retrieve
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+          description: ''
   /api/v1/bookings/{public_id}/cancel/:
     post:
       operationId: v1_bookings_cancel_create
@@ -683,6 +725,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/Event'
           description: ''
+  /api/v1/events/{event_id}/reviews/:
+    get:
+      operationId: v1_events_reviews_list
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+          description: ''
+    post:
+      operationId: v1_events_reviews_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
   /api/v1/events/{id}/:
     get:
       operationId: v1_events_retrieve
@@ -819,6 +916,184 @@ paths:
               schema:
                 $ref: '#/components/schemas/Profile'
           description: ''
+  /api/v1/promotions/:
+    get:
+      operationId: v1_promotions_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promo'
+          description: ''
+    post:
+      operationId: v1_promotions_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PromoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromoRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promo'
+          description: ''
+  /api/v1/promotions/{id}/:
+    get:
+      operationId: v1_promotions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promo'
+          description: ''
+    patch:
+      operationId: v1_promotions_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promo'
+          description: ''
+  /api/v1/promotions/quote/:
+    post:
+      operationId: v1_promotions_quote_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscountQuote'
+          description: ''
+  /api/v1/seating/{event_id}/:
+    get:
+      operationId: v1_seating_retrieve
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      - in: query
+        name: section
+        schema:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          default: 1
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatMap'
+          description: ''
+    post:
+      operationId: v1_seating_create
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelectionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SelectionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SelectionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeatMap'
+          description: ''
   /api/v1/staff/access/:
     get:
       operationId: v1_staff_access_retrieve
@@ -831,6 +1106,14 @@ paths:
           description: No response body
 components:
   schemas:
+    AttendanceResult:
+      type: object
+      properties:
+        attended_at:
+          type: string
+          format: date-time
+      required:
+      - attended_at
     BookingConflict:
       type: object
       properties:
@@ -940,6 +1223,21 @@ components:
       - recent
       - total
       - upcoming
+    DiscountQuote:
+      type: object
+      properties:
+        code:
+          type: string
+        percent:
+          type: integer
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - code
+      - percent
+      - unit_price
     EmailInputRequest:
       type: object
       properties:
@@ -993,6 +1291,14 @@ components:
         available:
           type: integer
           readOnly: true
+        held:
+          type: integer
+          readOnly: true
+        row_width:
+          type: integer
+          readOnly: true
+        venue_template:
+          $ref: '#/components/schemas/VenueTemplateEnum'
         photo:
           type: string
           readOnly: true
@@ -1009,9 +1315,11 @@ components:
       - category
       - category_name
       - description
+      - held
       - id
       - photo
       - price
+      - row_width
       - title
       - venue
     EventChoice:
@@ -1066,6 +1374,8 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        venue_template:
+          $ref: '#/components/schemas/VenueTemplateEnum'
         image:
           type: string
           format: binary
@@ -1179,6 +1489,8 @@ components:
           type: integer
         occupied:
           type: integer
+        held:
+          type: integer
         capacity:
           type: integer
         available:
@@ -1222,6 +1534,7 @@ components:
       - confirmed
       - customers
       - events
+      - held
       - next_events
       - occupancy
       - occupied
@@ -1419,6 +1732,8 @@ components:
           type: integer
           maximum: 2147483647
           minimum: 0
+        venue_template:
+          $ref: '#/components/schemas/VenueTemplateEnum'
         image:
           type: string
           format: binary
@@ -1437,6 +1752,25 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+    PatchedPromoRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z0-9-]{1,32}$
+        percent:
+          type: integer
+          maximum: 100
+          minimum: 1
+        expires_at:
+          type: string
+          format: date-time
+        limit:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
     Performance:
       type: object
       properties:
@@ -1468,6 +1802,8 @@ components:
           minimum: 0
         reserved:
           type: integer
+        held:
+          type: integer
         available:
           type: integer
           readOnly: true
@@ -1491,6 +1827,7 @@ components:
       - capacity
       - category_name
       - confirmed
+      - held
       - id
       - occupancy
       - photo
@@ -1524,6 +1861,76 @@ components:
       - id
       - name
       - role
+    Promo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          pattern: ^[A-Z0-9-]{1,32}$
+        percent:
+          type: integer
+          maximum: 100
+          minimum: 1
+        expires_at:
+          type: string
+          format: date-time
+        limit:
+          type: integer
+          minimum: 1
+        used:
+          type: integer
+          readOnly: true
+        active:
+          type: boolean
+      required:
+      - code
+      - expires_at
+      - id
+      - limit
+      - percent
+      - used
+    PromoRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[A-Z0-9-]{1,32}$
+        percent:
+          type: integer
+          maximum: 100
+          minimum: 1
+        expires_at:
+          type: string
+          format: date-time
+        limit:
+          type: integer
+          minimum: 1
+        active:
+          type: boolean
+      required:
+      - code
+      - expires_at
+      - limit
+      - percent
+    QuoteRequestRequest:
+      type: object
+      properties:
+        event_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 1
+          format: int64
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - code
+      - event_id
     RegisterInputRequest:
       type: object
       properties:
@@ -1558,18 +1965,38 @@ components:
           format: int64
         quantity:
           type: integer
-          maximum: 2147483647
+          maximum: 10000
           minimum: 1
         unit_price:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        expected_template:
+          type: string
+          minLength: 1
+          maxLength: 16
         expected_start:
           type: string
           format: date-time
         request_key:
           type: string
           format: uuid
+        seats:
+          type: array
+          items:
+            type: integer
+            maximum: 2147483647
+            minimum: 1
+          maxItems: 500
+        hold_id:
+          type: string
+          format: uuid
+        promo_code:
+          oneOf:
+          - type: string
+            pattern: ^[A-Z0-9-]{1,32}$
+          - type: string
+            maxLength: 0
         simulation:
           allOf:
           - $ref: '#/components/schemas/SimulationEnum'
@@ -1600,6 +2027,124 @@ components:
       - password
       - token
       - uid
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        text:
+          type: string
+          maxLength: 2000
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - rating
+      - text
+    ReviewRequest:
+      type: object
+      properties:
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - rating
+      - text
+    SeatMap:
+      type: object
+      properties:
+        venue_template:
+          type: string
+        capacity:
+          type: integer
+        available:
+          type: integer
+        width:
+          type: integer
+        section:
+          type: integer
+        sections:
+          type: integer
+        first:
+          type: integer
+        last:
+          type: integer
+        booked:
+          type: array
+          items:
+            type: integer
+        held:
+          type: array
+          items:
+            type: integer
+        seats:
+          type: array
+          items:
+            type: integer
+        hold_id:
+          type: string
+          format: uuid
+          nullable: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - available
+      - booked
+      - capacity
+      - expires_at
+      - first
+      - held
+      - hold_id
+      - last
+      - seats
+      - section
+      - sections
+      - server_time
+      - venue_template
+      - width
+    SelectionRequest:
+      type: object
+      properties:
+        section:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          default: 1
+        seats:
+          type: array
+          items:
+            type: integer
+            maximum: 2147483647
+            minimum: 1
+          maxItems: 500
+        expected_template:
+          type: string
+          minLength: 1
+          maxLength: 16
+        hold_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - seats
     SessionHint:
       type: object
       properties:
@@ -1634,12 +2179,29 @@ components:
           type: string
           format: uuid
           readOnly: true
+        promo_code:
+          type: string
+          maxLength: 32
+        quoted_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        attended_at:
+          type: string
+          format: date-time
+          nullable: true
         event:
           $ref: '#/components/schemas/TicketEvent'
         quantity:
           type: integer
           maximum: 2147483647
           minimum: 0
+        seats:
+          type: array
+          items:
+            type: integer
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -1677,6 +2239,7 @@ components:
       - event
       - public_id
       - quantity
+      - seats
       - simulation_reference
       - status
       - total
@@ -1696,12 +2259,29 @@ components:
           type: string
           format: uuid
           readOnly: true
+        promo_code:
+          type: string
+          maxLength: 32
+        quoted_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        attended_at:
+          type: string
+          format: date-time
+          nullable: true
         event:
           $ref: '#/components/schemas/TicketEvent'
         quantity:
           type: integer
           maximum: 2147483647
           minimum: 0
+        seats:
+          type: array
+          items:
+            type: integer
+          readOnly: true
         unit_price:
           type: string
           format: decimal
@@ -1734,6 +2314,7 @@ components:
       - event
       - public_id
       - quantity
+      - seats
       - simulation_reference
       - status
       - total
@@ -1750,6 +2331,11 @@ components:
         venue:
           type: string
           maxLength: 200
+        row_width:
+          type: integer
+          readOnly: true
+        venue_template:
+          $ref: '#/components/schemas/VenueTemplateEnum'
         starts_at:
           type: string
           format: date-time
@@ -1767,9 +2353,40 @@ components:
       required:
       - id
       - photo
+      - row_width
       - starts_at
       - title
       - venue
+    VenueTemplateEnum:
+      enum:
+      - stadium
+      - opera
+      - jazz
+      - ballet
+      - festival
+      - courtyard
+      - gallery
+      - pottery
+      - comedy
+      - conference
+      - winter
+      - dance
+      - acoustic
+      type: string
+      description: |-
+        * `stadium` - Wankhede stadium
+        * `opera` - Opera house
+        * `jazz` - Jazz club
+        * `ballet` - Ballet theatre
+        * `festival` - Waterfront festival
+        * `courtyard` - Heritage courtyard
+        * `gallery` - Gallery admission
+        * `pottery` - Pottery studio
+        * `comedy` - Comedy club
+        * `conference` - Conference hall
+        * `winter` - Winter concert hall
+        * `dance` - Dance studio
+        * `acoustic` - Acoustic lounge
   securitySchemes:
     jwtAuth:
       type: http

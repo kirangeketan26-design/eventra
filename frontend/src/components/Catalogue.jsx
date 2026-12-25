@@ -123,7 +123,11 @@ export function EventCard({ event, index = 0 }) {
           <div className="availability">
             <strong>{money(event.price)}</strong>
             <span>
-              {event.available ? event.available + " seats left" : "Sold out"}
+              {event.available
+                ? event.available + " seats left"
+                : event.held
+                  ? "Seats on hold"
+                  : "Sold out"}
             </span>
           </div>
         </div>

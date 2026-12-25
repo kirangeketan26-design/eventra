@@ -5,6 +5,7 @@ from typing import ClassVar
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.core.files.base import ContentFile
+from django.db import models
 from django.utils import timezone
 from PIL import Image, ImageOps
 from rest_framework import serializers
@@ -30,6 +31,7 @@ class EventSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
     photo = serializers.SerializerMethodField()
     available = serializers.SerializerMethodField()
+    held = serializers.IntegerField(read_only=True)
     image = serializers.FileField(write_only=True, required=False)
     local_start = serializers.CharField(write_only=True, required=False)
     starts_at = serializers.DateTimeField(required=False)
@@ -56,6 +58,9 @@ class EventSerializer(serializers.ModelSerializer):
             "price",
             "capacity",
             "available",
+            "held",
+            "row_width",
+            "venue_template",
             "image",
             "photo",
             "image_alt",
@@ -68,7 +73,7 @@ class EventSerializer(serializers.ModelSerializer):
         return event.image.url if event.image else event.image_url
 
     def get_available(self, event) -> int:
-        return max(0, event.capacity - event.reserved)
+        return max(0, event.capacity - event.reserved - event.held)
 
     def validate_image(self, upload):
         # Decode and re-encode to remove file metadata and ignore the supplied file name.
@@ -116,7 +121,27 @@ class EventSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {"local_start": "Select a future time before publishing."}
             )
+        if value("venue_template") == "stadium" and value("capacity", 0) > 24000:
+            raise serializers.ValidationError(
+                {"capacity": "The stadium has 48 blocks of 500 seats."}
+            )
         if self.instance:
+            if value("venue_template") != self.instance.venue_template and (
+                self.instance.bookings.exists()
+                or self.instance.claims.filter(expires_at__gt=timezone.now()).exists()
+            ):
+                raise serializers.ValidationError(
+                    {"venue_template": "This layout is tied to existing tickets or holds."}
+                )
+            if (
+                value("capacity") < self.instance.capacity
+                and self.instance.claims.filter(number__gt=value("capacity"))
+                .filter(models.Q(booking__isnull=False) | models.Q(expires_at__gt=timezone.now()))
+                .exists()
+            ):
+                raise serializers.ValidationError(
+                    {"capacity": "This would remove a booked or held seat."}
+                )
             reserved = self.instance.bookings.filter(status="confirmed").values_list(
                 "quantity", flat=True
             )

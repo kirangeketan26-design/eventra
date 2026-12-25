@@ -12,6 +12,33 @@ async function capture(page, name) {
     });
 }
 
+// A 3D panel can have a valid box yet be invisible to the browser compositor.
+// Read the rendered ticket to check that both the paper and the QR were drawn.
+async function checkTicketInk(page) {
+  const ticket = page.locator(".admission-pass");
+  const image = await ticket.screenshot({ animations: "disabled" });
+  const ink = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + data;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const context = canvas.getContext("2d");
+    context.drawImage(img, 0, 0);
+    const pixels = context.getImageData(0, 0, img.width, img.height).data;
+    let wine = 0,
+      black = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] > pixels[i + 1] + 30 && pixels[i + 1] < 65) wine++;
+      if (Math.max(pixels[i], pixels[i + 1], pixels[i + 2]) < 30) black++;
+    }
+    return { wine, black };
+  }, image.toString("base64"));
+  expect(ink.wine).toBeGreaterThan(10000);
+  expect(ink.black).toBeGreaterThan(1000);
+}
+
 async function reserveAsGuest(page, email) {
   await page.goto("/");
   await link(page, "View event").first().click();
@@ -21,7 +48,9 @@ async function reserveAsGuest(page, email) {
   await page.locator("#email").fill(email);
   await page.locator("#password").fill("Autumn-Evening-628!");
   await button(page, "Create account").click();
-  await expect(heading(page, "Reserve tickets")).toBeVisible();
+  await expect(heading(page, "Reserve tickets")).toBeVisible({
+    timeout: 15000,
+  });
 }
 
 test("reservation, simulated failure and success, private ticket, dashboard, cancellation", async ({
@@ -45,10 +74,48 @@ test("reservation, simulated failure and success, private ticket, dashboard, can
   await expect(page.locator(".pass-stub code")).toHaveText(/^[0-9a-f-]{36}$/);
   await expect(page.locator(".pass-stub svg")).toBeVisible();
   await expect(page.getByText(/Simulated payment successful/)).toBeVisible();
+  const hinge = page.locator(".ticket-hinge");
+  await expect(hinge).toHaveCSS("animation-name", "open-stub");
+  const id = await page.locator(".pass-stub code").innerText();
+  await button(page, "Replay reveal").click();
+  // Check a real intermediate 3D pose without depending on the frame rate.
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    const animations = document
+      .querySelector(".admission-pass")
+      .getAnimations({ subtree: true });
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = 630;
+    }
+    await Promise.all(animations.map((a) => a.ready));
+  });
+  expect(
+    await hinge.evaluate((el) => getComputedStyle(el).transform),
+  ).toContain("matrix3d");
+  if (process.env.CAPTURE_UI)
+    await page.screenshot({ path: "../.local/hinge.png", fullPage: true });
+  await page
+    .locator(".admission-pass")
+    .evaluate((el) =>
+      el.getAnimations({ subtree: true }).forEach((a) => a.finish()),
+    );
+  await expect(page.locator(".admission-pass")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".pass-stub code")).toHaveText(id);
   await capture(page, "pass");
+  await checkTicketInk(page);
+  // Turning the phone or resizing the browser must not fold the QR away again.
+  await page.setViewportSize({ width: 390, height: 840 });
+  await expect(hinge).toHaveCSS("--fold", /rotateX/);
+  await expect(hinge).toHaveCSS("transform", "none");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(hinge).toHaveCSS("transform", "none");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".pass-actions")).toBeHidden();
   await expect(page.locator(".admission-pass")).toBeVisible();
+  await expect(page.locator(".stub-cover")).toBeHidden();
+  await expect(page.locator(".pass-stub svg")).toBeVisible();
+  await expect(button(page, "Replay reveal")).toBeHidden();
   await page.emulateMedia({ media: "screen" });
   const guest = await browser.newPage();
   await guest.goto(page.url());
@@ -58,6 +125,7 @@ test("reservation, simulated failure and success, private ticket, dashboard, can
   await expect(page.locator(".statistics strong").first()).toHaveText("1");
   await capture(page, "dashboard");
   await page.getByText("View ticket").click();
+  await expect(page.locator(".revealing")).toHaveCount(0);
   await button(page, "Cancel booking").click();
   await button(page, "Keep tickets").click();
   await button(page, "Cancel booking").click();
@@ -91,7 +159,20 @@ test("a lost confirmation can be retried after reload without a second order", a
   await expect(page.locator(".checkout-grid")).toBeVisible();
   await button(page, "Retry request").click();
   await expect(heading(page, "Booking confirmed")).toBeVisible();
+  await expect(page.locator(".ticket-hinge")).toHaveCSS(
+    "animation-name",
+    "open-stub",
+  );
+  await expect(page.locator(".ticket-hinge")).toHaveCSS("--fold", /rotateX/);
   await capture(page, "pass-mobile");
+  await checkTicketInk(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".ticket-hinge")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(page.locator(".pass-stub svg")).toBeVisible();
+  await expect(button(page, "Replay reveal")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   );

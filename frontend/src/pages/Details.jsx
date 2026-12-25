@@ -1,5 +1,6 @@
+import { Reviews } from "../components/BookingExtras";
 import { useLocation, useParams, Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Copy, Mail, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Box, Copy, Mail, MapPin } from "lucide-react";
 import {
   Photo,
   Save,
@@ -127,20 +128,34 @@ export function Details() {
           <strong>{money(event.price)}</strong>
           <p>
             {event.available
-              ? event.available + " of " + event.capacity + " seats available"
-              : "Sold out"}
+              ? event.available +
+                " of " +
+                event.capacity +
+                (event.venue_template === "gallery"
+                  ? " tickets available"
+                  : " seats available")
+              : event.held
+                ? "Remaining seats are on hold"
+                : "Sold out"}
           </p>
-          {event.available ? (
+          {event.available || event.held ? (
             <Link className="pill" to={"/events/" + event.id + "/book"}>
-              Book now <ArrowRight />
+              {event.available ? "Book now" : "Review seats"} <ArrowRight />
             </Link>
           ) : (
             <button className="pill" disabled>
               Sold out
             </button>
           )}
+          <Link className="preview-link" to={"/events/" + event.id + "/seats"}>
+            <Box />
+            {event.venue_template === "gallery"
+              ? "Tour gallery in 3D"
+              : "Preview seats in 3D"}
+          </Link>
         </aside>
       </div>
+      <Reviews id={event.id} />
       {more?.length > 0 && (
         <section className="collection">
           <SectionHeading title="You may also like" />

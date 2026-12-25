@@ -1,3 +1,4 @@
+import { PageTransition } from "./InteractionMotion";
 import { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Heart, UserRound, Menu, X, ArrowUpRight } from "lucide-react";
@@ -93,7 +94,9 @@ export default function SiteFrame({ children }) {
           )}
         </AnimatePresence>
       </header>
-      <main id="main">{children}</main>
+      <PageTransition>
+        <main id="main">{children}</main>
+      </PageTransition>
       <footer className="site-footer">
         <div className="wrap">
           <div className="foot-row">

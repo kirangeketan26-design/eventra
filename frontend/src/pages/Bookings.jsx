@@ -1,4 +1,6 @@
+import { Calendar, Reviews } from "../components/BookingExtras";
 import { useState, useRef } from "react";
+import { ticketSeats } from "../seating/layout";
 import {
   Link,
   NavLink,
@@ -13,9 +15,9 @@ import {
   Check,
   Printer,
   Ticket,
+  RotateCcw,
   LogOut,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { useAccount } from "../context/Account";
 import { authorized, errorText } from "../services/api";
@@ -30,6 +32,7 @@ import {
   useRefreshOnReturn,
 } from "../components/Catalogue";
 import "../styles/booking.css";
+import "../styles/ticket.css";
 
 const dateTime = (value) =>
   new Date(value).toLocaleString("en-GB", {
@@ -79,6 +82,9 @@ function Orders({ orders }) {
             {money(order.total)}
             <p>
               {order.quantity} {order.quantity === 1 ? "ticket" : "tickets"}
+              {(order.seats?.length > 0 ||
+                order.event.venue_template === "gallery") &&
+                " · " + ticketSeats(order)}
             </p>
           </div>
           <ArrowUpRight />
@@ -206,7 +212,7 @@ function CancelDialog({ order, reload }) {
         url: "bookings/" + order.public_id + "/cancel/",
       });
       dialog.current?.close();
-      setNotice("Reservation cancelled. Your seats have been released.");
+      setNotice("Reservation cancelled. Your tickets have been released.");
       navigate("/bookings/history", { replace: true });
     } catch (e) {
       fail(errorText(e));
@@ -237,8 +243,8 @@ function CancelDialog({ order, reload }) {
           <h2 id="confirm-cancel">Cancel this booking?</h2>
           <p>
             This will release {order.quantity}{" "}
-            {order.quantity === 1 ? "seat" : "seats"} for {order.event.title}.
-            This action can’t be undone.
+            {order.quantity === 1 ? "ticket" : "tickets"} for{" "}
+            {order.event.title}. This action can’t be undone.
           </p>
           {error && <p role="alert">{error}</p>}
           <button className="pill" disabled={busy} onClick={cancel}>
@@ -257,7 +263,31 @@ function CancelDialog({ order, reload }) {
   );
 }
 
+// Fine interlocking lines mimic engraved foil without a raster image.
+function Foil() {
+  return (
+    <svg
+      className="ticket-foil"
+      aria-hidden="true"
+      viewBox="-160 -160 320 320"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth=".75"
+    >
+      {Array.from({ length: 46 }, (_, i) => (
+        <ellipse
+          key={i}
+          rx="151"
+          ry="67"
+          transform={"rotate(" + (i * 180) / 46 + ")"}
+        />
+      ))}
+    </svg>
+  );
+}
+
 export function Admission({ confirmation = false }) {
+  const [replay, playAgain] = useState(0);
   const { id } = useParams();
   const result = useResource("bookings/" + id + "/", true);
   useRefreshOnReturn(result.reload);
@@ -269,6 +299,7 @@ export function Admission({ confirmation = false }) {
       </div>
     );
   const event = order.event;
+  const celebrate = confirmation && order.can_cancel;
   const link = window.location.origin + "/bookings/" + order.public_id;
   return (
     <div className="wrap page pass-page">
@@ -279,61 +310,84 @@ export function Admission({ confirmation = false }) {
         <ArrowLeft />
         {order.can_cancel ? "My bookings" : "Booking history"}
       </Link>
-      {confirmation && order.can_cancel ? (
+      {celebrate ? (
         <div className="success">
-          <motion.div
-            initial={{ scale: 0.6 }}
-            animate={{ scale: 1 }}
-            transition={{ type: "spring" }}
-          >
-            <Check />
-          </motion.div>
+          <div className="success-seal">
+            <Check aria-hidden="true" />
+          </div>
           <h1>Booking confirmed</h1>
           <p>Your ticket is saved in My bookings.</p>
         </div>
       ) : (
         <h1>Booking details</h1>
       )}
-      <motion.article
-        className="admission-pass"
-        initial={{ y: 14, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.38 }}
-      >
-        <div className="pass-body">
-          <div className="pass-brand">
-            <img src="/mark.svg" alt="" />
-            ÉVENTRA <TicketStatus order={order} />
+      <div className="ticket-stage">
+        <article
+          className={"admission-pass" + (celebrate ? " revealing" : "")}
+          key={replay}
+          aria-label="Admission ticket"
+        >
+          <div className="pass-body">
+            <Foil />
+            <div className="pass-brand">
+              <img src="/mark.svg" alt="" />
+              ÉVENTRA <TicketStatus order={order} />
+            </div>
+            <h2>{event.title}</h2>
+            <EventMeta event={event} />
+            <div className="ticket-data">
+              <div>
+                Tickets<strong>{order.quantity}</strong>
+              </div>
+              {(order.seats?.length > 0 ||
+                order.event.venue_template === "gallery") && (
+                <div>
+                  {order.event.venue_template === "gallery"
+                    ? "Admission"
+                    : "Seats"}
+                  <strong>{ticketSeats(order)}</strong>
+                </div>
+              )}
+              <div>
+                Unit price<strong>{money(order.unit_price)}</strong>
+              </div>
+              <div>
+                Total<strong>{money(order.total)}</strong>
+              </div>
+            </div>
+            <p>Venue time zone · {event.timezone}</p>
           </div>
-          <h2>{event.title}</h2>
-          <EventMeta event={event} />
-          <div className="ticket-data">
-            <div>
-              Tickets<strong>{order.quantity}</strong>
+          <div className="ticket-hinge">
+            <div className="stub-cover" aria-hidden="true">
+              <Foil />
+              <img src="/mark.svg" alt="" />
+              <span>ÉVENTRA</span>
             </div>
-            <div>
-              Unit price<strong>{money(order.unit_price)}</strong>
-            </div>
-            <div>
-              Total<strong>{money(order.total)}</strong>
+            <div className="pass-stub">
+              {order.can_cancel ? (
+                <QRCodeSVG
+                  size={125}
+                  value={link}
+                  title="Link to this private booking"
+                />
+              ) : (
+                <Ticket />
+              )}
+              <p>Booking ID</p>
+              <code>{order.public_id}</code>
             </div>
           </div>
-          <p>Venue time zone · {event.timezone}</p>
-        </div>
-        <div className="pass-stub">
-          {order.can_cancel ? (
-            <QRCodeSVG
-              size={125}
-              value={link}
-              title="Link to this private booking"
-            />
-          ) : (
-            <Ticket />
-          )}
-          <p>Booking ID</p>
-          <code>{order.public_id}</code>
-        </div>
-      </motion.article>
+        </article>
+      </div>
+      {celebrate && (
+        <button
+          type="button"
+          className="replay-reveal"
+          onClick={() => playAgain((n) => n + 1)}
+        >
+          <RotateCcw /> Replay reveal
+        </button>
+      )}
       <div className="pass-notes">
         <p>Reserved {dateTime(order.created_at)} · No payment collected</p>
         {order.simulation_reference && (
@@ -348,6 +402,7 @@ export function Admission({ confirmation = false }) {
         )}
       </div>
       <div className="pass-actions">
+        {order.status === "confirmed" && <Calendar order={order} />}
         <button className="pill" onClick={() => window.print()}>
           <Printer />
           Print or save PDF
@@ -356,6 +411,7 @@ export function Admission({ confirmation = false }) {
           <CancelDialog order={order} reload={result.reload} />
         )}
       </div>
+      <Reviews id={event.id} eligible={!!order.attended_at} />
     </div>
   );
 }

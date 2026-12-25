@@ -6,6 +6,7 @@ Open /admin after signing in as staff. The sidebar gives access to the overview,
 
 - The trend uses booking creation dates in India time, including empty dates. Changing the reporting period does not change all-time totals.
 - Upcoming occupancy uses published future events. Cancelled reservations release capacity. Draft and past events are included in historical booking totals but excluded from upcoming occupancy.
+- A five-minute hold reduces availability. Occupancy and revenue count confirmed tickets only. A booking shows the same seat labels in staff details and on the customer's admission pass.
 - Staff can inspect individual orders and cancel eligible future reservations using the same transaction and inventory rules as customers. The cancellation records the staff identity.
 - Registered customer counts exclude staff. The customer directory links to each customer's booking history. The report CSV uses the current event search and neutralizes formula-like cell values.
 
@@ -22,6 +23,9 @@ The Dockerfile builds the production React application and Django/Waitress in on
 
 ## Verify a release
 
+- Compare each published venue's illustrative layout and seat numbering with the organiser's plan before issuing assigned seats for a real performance.
+- Open the seat preview as a guest, choose a chair and look around. Compare a neighbouring chair. Verify the same labels in the 2D map with keyboard controls.
+- Hold a seat from one account and inspect it from a second session. Confirm it cannot be sold twice. Check release on expiry and after clearing the selection.
 - Confirm anonymous visitors cannot open admin APIs or private ticket records.
 - Sign in as a staff account and publish a test event with three seats. Use a customer account to reserve two seats. Confirm one is available and the staff report shows one confirmed booking and two reserved seats.
 - Submit concurrent requests for the final seat from separate customers. One must succeed. Check the recorded price. Cancel the two-seat booking and verify that two seats return exactly once. Check the actor and staff totals.
@@ -29,6 +33,8 @@ The Dockerfile builds the production React application and Django/Waitress in on
 - Check phone, tablet and desktop layouts, keyboard access, the session timeout, password reset email and network recovery.
 
 ## Backups and rollback
+
+Pause booking writes when upgrading from quantity-only tickets. The seating migration numbers existing confirmed tickets in purchase order. Reversing it drops seat assignments and holds. Once customers have chosen seats, restore a matching backup if a rollback would remove those assignments.
 
 Enable database point-in-time recovery and scheduled encrypted backups. Include the uploaded event photos in backups. Restrict access to all backup copies and test restoration against a staging database. Before applying a migration, take a backup, record the current image version and review migration reversibility. If a release fails, stop writes, restore the prior application version and run a reviewed reverse migration when it is safe. Restoring a backup is required for irreversible data changes. Re-run the inventory and permissions checks before resuming writes.
 

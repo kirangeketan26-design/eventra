@@ -1,3 +1,4 @@
+import { Promotions } from "../components/BookingExtras";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import {
   Link,
@@ -41,6 +42,7 @@ const sections = [
   ["/admin/categories", "Categories", Layers3],
   ["/admin/bookings", "Bookings", Ticket],
   ["/admin/customers", "Customers", UsersRound],
+  ["/admin/promotions", "Promo codes", Ticket],
   ["/admin/reports", "Reports", ChartNoAxesCombined],
 ];
 
@@ -269,11 +271,12 @@ export default function Operations() {
           <Suspense fallback={<div className="skeleton" />}>
             <motion.div
               key={pathname}
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.42, ease: [0.17, 0.8, 0.26, 1] }}
             >
               <Routes>
+                <Route path="/admin/promotions" element={<Promotions />} />
                 <Route path="/admin" element={<Overview />} />
                 <Route path="/manage" element={<Manage />} />
                 <Route path="/manage/new" element={<Editor />} />

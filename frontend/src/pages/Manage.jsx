@@ -1,3 +1,6 @@
+import Venue from "../seating/Venue";
+import { previewMap, venues } from "../seating/layout";
+import "../seating/seating.css";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -248,6 +251,32 @@ function EventForm({ event, categories }) {
   const [error, fail] = useState("");
   const [busy, lock] = useState(false);
   const [preview, update] = useState(event || {});
+  const [tour, showTour] = useState(null);
+  function previewVenue() {
+    const type = preview.venue_template || "opera";
+    const count =
+      Math.max(0, Number(preview.capacity)) ||
+      (type === "stadium" ? 24000 : venues[type][3] || 80);
+    const map = previewMap(
+      type,
+      Math.min(count, type === "stadium" ? 24000 : count),
+      event?.row_width,
+    );
+    showTour({
+      event: {
+        ...preview,
+        price: preview.price || 0,
+        venue_template: type,
+        photo: photo || preview.photo,
+      },
+      map,
+    });
+    requestAnimationFrame(() =>
+      document
+        .getElementById("venue-preview")
+        ?.scrollIntoView({ block: "center" }),
+    );
+  }
   const { setNotice } = useAccount();
   const navigate = useNavigate();
   useEffect(
@@ -258,6 +287,7 @@ function EventForm({ event, categories }) {
   );
   function onChange(e) {
     const { name, value, files } = e.target;
+    showTour(null);
     if (name === "image")
       setPhoto(files?.[0] ? URL.createObjectURL(files[0]) : "");
     else update((old) => ({ ...old, [name]: value }));
@@ -337,6 +367,22 @@ function EventForm({ event, categories }) {
               defaultValue={event?.venue}
             />
           </label>
+          <label>
+            Venue layout
+            <select
+              name="venue_template"
+              defaultValue={event?.venue_template || "opera"}
+            >
+              {Object.entries(venues).map(([key, [label]]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="pill" onClick={previewVenue}>
+            Preview venue in 3D
+          </button>
           <label>
             Local start
             <input
@@ -460,6 +506,34 @@ function EventForm({ event, categories }) {
           <p>{preview.description}</p>
         </aside>
       </form>
+      {tour && (
+        <div id="venue-preview" className="admin-venue">
+          <Venue
+            key={tour.event.venue_template}
+            demo
+            event={tour.event}
+            inventory={{
+              map: tour.map,
+              section: tour.map.section,
+              showSection: (n) => {
+                const size =
+                  tour.map.venue_template === "stadium"
+                    ? 500
+                    : venues[tour.map.venue_template][3] || 20 * tour.map.width;
+                showTour({
+                  ...tour,
+                  map: {
+                    ...tour.map,
+                    section: n,
+                    first: (n - 1) * size + 1,
+                    last: Math.min(tour.map.capacity, n * size),
+                  },
+                });
+              },
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import { LogOut, Pencil, UserRound } from "lucide-react";
 import { Heading, Field, Submit } from "../components/Controls";
@@ -64,10 +65,10 @@ export default function Profile() {
       ) : (
         <>
           <div className="profile-links">
-            <a href="/dashboard">Dashboard</a>
-            <a href="/bookings">My bookings</a>
-            <a href="/events">Explore events</a>
-              {user.role === "Admin" && <a href="/admin">Admin dashboard</a>}
+            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/bookings">My bookings</Link>
+            <Link to="/events">Explore events</Link>
+            {user.role === "Admin" && <Link to="/admin">Admin dashboard</Link>}
           </div>
           <dl className="profile">
             <div>

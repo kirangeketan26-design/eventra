@@ -4,10 +4,15 @@ const btn = (page, name) => page.getByRole("button", { name, exact: true });
 test("discover, save, filter and paginate the programme", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Ajay–Atul",
+  );
+  await expect(
+    page.getByRole("link", { name: "Explore stadium in 3D" }),
+  ).toHaveAttribute("href", /events\/\d+\/seats$/);
+  await btn(page, "Next event").click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Midnight",
   );
-  await btn(page, "Next event").click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Jazz");
   await page.getByLabel("Search events or venues").fill("Royal Opera");
   await page
     .getByLabel("Category", { exact: true })
@@ -18,12 +23,16 @@ test("discover, save, filter and paginate the programme", async ({ page }) => {
   await page.getByText("Midnight Symphony", { exact: true }).click();
   await expect(page.getByText("About the event")).toBeVisible();
   await page.getByText("Back to events").click();
+  await expect(
+    page.getByRole("heading", { name: "Explore events", exact: true }),
+  ).toBeVisible();
   await expect(page.getByLabel("Search events or venues")).toHaveValue(
     "Royal Opera",
+    { timeout: 12000 },
   );
   await page.getByText("Clear filters").click();
   await btn(page, "Next page").click();
-  await expect(page.locator(".event-card")).toHaveCount(3);
+  await expect(page.locator(".event-card")).toHaveCount(4);
   await page.getByLabel("Saved events").click();
   await expect(page.locator(".event-card")).toHaveCount(1);
   await btn(page, "Unsave Midnight Symphony").click();
@@ -58,6 +67,14 @@ test("staff publishes, visitor finds, staff edits and deactivates", async ({
   await page
     .locator("input[type=file]")
     .setInputFiles("public/programme/dance.jpg");
+  await page.getByLabel("Venue layout").selectOption("dance");
+  await btn(page, "Preview venue in 3D").click();
+  await expect(page.locator("#venue-preview canvas")).toBeVisible();
+  await btn(page, "2D map").click();
+  await expect(page.locator(".flat-plan button")).toHaveCount(66);
+  await btn(page, "Next section").click();
+  await expect(page.locator(".flat-plan button")).toHaveCount(14);
+  await expect(page.getByText("Preview only", { exact: false })).toBeVisible();
   await page.getByLabel("Publish event").check();
   await btn(page, "Save event").click();
   const row = page.locator(".staff-row").filter({ hasText: "Test premiere" });
@@ -70,10 +87,16 @@ test("staff publishes, visitor finds, staff edits and deactivates", async ({
     .selectOption({ label: "Premiere" });
   await guest.getByLabel("Event date").fill(tomorrow);
   await btn(guest, "Find events").click();
+  // The home feature and catalogue can both include the newest event.
+  await expect(
+    guest.getByRole("heading", { name: "Explore events", exact: true }),
+  ).toBeVisible();
+  await expect(guest.locator(".event-card")).toHaveCount(1);
   await guest.getByText("Test premiere").click();
   await expect(guest.locator(".summary")).toContainText("599");
   await expect(guest.locator(".banner img")).toHaveAttribute("src", /webp$/);
   await row.getByText("Edit").click();
+  await expect(page.getByLabel("Venue layout")).toHaveValue("dance");
   await page.getByLabel("Price (₹)").fill("799");
   await btn(page, "Save event").click();
   await expect(row).toContainText("799");
@@ -97,6 +120,9 @@ test("phone menu, navigation and empty results", async ({ page }) => {
     .getByRole("navigation", { name: "Mobile" })
     .getByText("Explore events")
     .click();
+  await expect(
+    page.getByRole("heading", { name: "Explore events", exact: true }),
+  ).toBeVisible();
   await page.getByLabel("Search events or venues").fill("no match for this");
   await btn(page, "Find events").click();
   await expect(page.getByText("No matching events")).toBeVisible();

@@ -1,4 +1,6 @@
+import { Attendance } from "../components/BookingExtras";
 import { useState, useEffect, useRef } from "react";
+import { ticketSeats } from "../seating/layout";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -193,6 +195,8 @@ function BookingDialog({ id, close, reload }) {
               ["Booking ID", order.public_id],
               ["Reserved", stamp(order.created_at) + " IST"],
               ["Tickets", order.quantity + " × " + money(order.unit_price)],
+              ["Seats", ticketSeats(order)],
+              ["Attendance", <Attendance order={order} />],
               ["Booking value", money(order.total)],
               [
                 "Payment",
@@ -476,7 +480,11 @@ export function PerformanceReport() {
         ["Confirmed", (row) => row.confirmed],
         ["Cancelled", (row) => row.cancelled],
         ["Occupancy", (row) => <Progress event={row} />],
-        ["Available", (row) => row.available],
+        [
+          "Available",
+          (row) =>
+            row.available + (row.held ? " · " + row.held + " on hold" : ""),
+        ],
         ["Value", (row) => money(row.amount)],
         [
           "Orders",

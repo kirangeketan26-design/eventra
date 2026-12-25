@@ -62,6 +62,9 @@ test("staff dashboard reconciles customer reservation, cancellation and report",
   await expect(
     page.getByRole("dialog", { name: "Booking details" }),
   ).toContainText("reviewer@example.com");
+  await expect(
+    page.getByRole("dialog", { name: "Booking details" }),
+  ).toContainText("Upper 01 · A1, Upper 01 · A2");
   await button(page, "Cancel booking").click();
   await button(page, "Confirm cancellation").click();
   await expect(page.getByText("No records found.")).toBeVisible();

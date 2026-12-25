@@ -185,6 +185,7 @@ class Export(StaffOnly, APIView):
                 "Confirmed orders",
                 "Cancelled orders",
                 "Seats reserved",
+                "Seats on hold",
                 "Available",
                 "Occupancy %",
                 "Confirmed value INR",
@@ -200,7 +201,8 @@ class Export(StaffOnly, APIView):
                     row.confirmed,
                     row.cancelled,
                     row.reserved,
-                    row.capacity - row.reserved,
+                    row.held,
+                    max(0, row.capacity - row.reserved - row.held),
                     round(100 * row.reserved / row.capacity, 1) if row.capacity else "",
                     row.amount,
                 ]

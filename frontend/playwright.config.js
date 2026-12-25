@@ -13,6 +13,8 @@ export default defineConfig({
     actionTimeout: 8000,
     baseURL: "http://127.0.0.1:5174",
     channel: "chrome",
+    // Render the real WebGL scene on test machines without a physical GPU.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
     screenshot: "only-on-failure",
   },
   webServer: {
